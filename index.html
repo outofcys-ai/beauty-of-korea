@@ -981,12 +981,12 @@ const BELL_B64 = 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYyLjMuMTAwAAAAAAAAAAAAAAD/+1
   requestAnimationFrame(frame);
 })();
 
-// hide the control bar after 3 s without touch / mouse / key while playing
+// hide the control bar after 0.5 s without touch / mouse / key while playing
 (function () {
   let timer = null;
   const wake = () => {
     document.body.classList.remove('idle'); clearTimeout(timer);
-    timer = setTimeout(() => { if (document.getElementById('play').textContent.indexOf('일시정지') >= 0) document.body.classList.add('idle'); }, 3000);
+    timer = setTimeout(() => { if (document.getElementById('play').textContent.indexOf('일시정지') >= 0) document.body.classList.add('idle'); }, 500);
   };
   ['mousemove', 'mousedown', 'touchstart', 'keydown', 'wheel'].forEach(e => document.addEventListener(e, wake, { passive: true }));
   // re-arm whenever playback starts or stops
