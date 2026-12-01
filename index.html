@@ -47,7 +47,7 @@ const LINES = [   // sijo-style lines (edited by the user)
 ];
 // one line per scene, starting 0.6 s after the cut and ending 0.9 s before the next
 const SUBS = LINES.map((s, i) => [CUTS[i] + 0.6, CUTS[i + 1] - 0.9, s]);
-SUBS.push([92.1, 95.9, '이것이 대한민국 신선세계 아닐련가'], [96.5, 99.7, '온 누리 누리 울려가리']);
+SUBS.push([92.1, 95.9, '이것이 대한민국 신선세계 아닐련가']);
 const XF = 1.2;          // slow dissolve, centred on each cut
 const BELL_HIT = 61.42;              // first strike, on a beat
 const BELL_HITS = [BELL_HIT, BELL_HIT + 3.25];   // the sample strikes twice
