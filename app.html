@@ -151,12 +151,10 @@ function sIrwo(c, u, t) {
     c.strokeStyle = 'rgba(240,245,240,0.85)'; c.lineWidth = 3;
     for (let k = 1; k <= 4; k++) {                          // painted contour lines inside each peak
       const s = 1 - k * 0.18; c.beginPath(); c.moveTo(x - hw * s, 900);
-      c.bezierCurveTo(x - hw * s * 0.6, 900, x - hw * s * 0.45, lerp(900, yT, s), x, lerp(900, yT, s) + 6 * k);
+      c.bezierCurveTo(x - hw * s * 0.6, 900, x - hw * s * 0.45, lerp(900, yT, s), x, lerp(900, yT, s));   // smooth rounded top, no notch
       c.bezierCurveTo(x + hw * s * 0.45, lerp(900, yT, s), x + hw * s * 0.6, 900, x + hw * s, 900); c.stroke();
     }
   });
-  c.strokeStyle = 'rgba(235,245,255,0.9)'; c.lineWidth = 4;   // waterfalls
-  [800, 1120].forEach((x, i) => { const p = smooth((u - 0.4) / 0.3); c.beginPath(); c.moveTo(x, 560); c.lineTo(x, lerp(560, 900, p)); c.stroke(); });
   [[150, 760], [1770, 760]].forEach(([x, y], i) => {          // red pines
     c.strokeStyle = '#9A3A2A'; c.lineWidth = 16; c.beginPath(); c.moveTo(x, 960); c.quadraticCurveTo(x + (i ? -30 : 30), 860, x, y); c.stroke();
     c.fillStyle = '#2E6B4A'; [[0, 0, 70], [-50, 40, 50], [50, 50, 55]].forEach(([dx, dy, r]) => { c.beginPath(); c.ellipse(x + dx, y + dy, r, r * 0.45, 0, 0, TAU); c.fill(); });
