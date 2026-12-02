@@ -619,7 +619,7 @@ function sDragonSilk(c, u, t) {
     c.fill();
   }
   const P = s => [lerp(200, 1450, s) + 60 * Math.sin(s * 9 + t * 0.6), 560 + 210 * Math.sin(s * 7.5 + t * 0.5) * (1 - 0.4 * s) - 80 * s];
-  dragon(c, P, 58, { body: '#C9962F', scale: '#F3D98B', fin: '#E8B54A', eye: '#5A0F0C' }, t, outExp(u / 0.75));
+  dragon(c, P, 58, { body: '#C9962F', scale: '#F3D98B', fin: '#E8B54A', eye: '#5A0F0C' }, t, 1);   // whole dragon, head included, from the first frame
   const [hx, hy] = P(1), pr = smooth((u - 0.6) / 0.3);
   glow(c, hx + 260, hy - 30, 140, 'rgba(255,230,160,0.9)', pr);
   c.fillStyle = '#FFF3D0'; c.beginPath(); c.arc(hx + 260, hy - 30, 28 * pr, 0, TAU); c.fill();     // the pearl it chases
@@ -972,7 +972,7 @@ async function renderSoundtrack(opts) {
   return toWavB64(buf);
 }
 
-const SOUNDTRACK_URL = 'soundtrack-20341ca288.m4a';
+const SOUNDTRACK_URL = 'soundtrack-4b7cde3efd.m4a';
 
 
 const SOUNDTRACK_BYTES = fetch(SOUNDTRACK_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
