@@ -411,11 +411,12 @@ function sTitle(c, u, t, t0) {
   const lt = t - t0;
   glow(c, 960, 480, 700, 'rgba(217,164,65,0.35)', smooth(lt / 2));
   c.fillStyle = K.goldL;
-  PTS.forEach(([x, y], i) => {
+  const gone = 1 - smooth((lt - 3.0) / 1.4);               // particles melt into the solid gold letters
+  if (gone > 0) PTS.forEach(([x, y], i) => {
     const d = 0.2 + rnd(i) * 1.4, p = outExp((lt - d) / 2.6);
     const sx = 960 + (rnd(i + 3) - 0.5) * 2600, sy = 540 + (rnd(i + 7) - 0.5) * 1600;
     const px = lerp(sx, x, p) + (1 - p) * 30 * Math.sin(lt * 1.5 + i), py = lerp(sy, y, p);
-    c.globalAlpha = 0.25 + 0.75 * p; c.beginPath(); c.arc(px, py, 2.6 + 1.2 * (1 - p), 0, TAU); c.fill();
+    c.globalAlpha = (0.25 + 0.75 * p) * gone; c.beginPath(); c.arc(px, py, 2.6 + 1.2 * (1 - p), 0, TAU); c.fill();
   });
   c.globalAlpha = 1;
   const fill = smooth((lt - 3.0) / 1.2);
