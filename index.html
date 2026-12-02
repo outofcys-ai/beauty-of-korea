@@ -40,7 +40,7 @@ const LINES = [   // sijo-style lines (edited by the user)
   '붉은 기둥 사잇길로 옛 시간을 건너가니',
   '종소리 타종하여 마음깊이 발원하네',
   '연꽃 위 맑은 구슬 고운 빛을 품었어라',
-  '흰 용이 구름 타고 하늘 높이 오르는데',
+  '뱀장어가 구름타고 꿈틀 꿈틀 거리는데',
   '구름결 파도결이 한 줄기로 이어지네',
   '학 날아 드는 곳에 산과 물이 어우러져',
   '붉은 해 다시 솟아 다섯 봉을 비추노라',
@@ -456,8 +456,8 @@ window.seek = seek;
 // Additional scenes for the 100 s cut. Same helpers and palette as scene.js.
 
 // shared: a crane in flight (x, y = body centre; f = wingbeat -1..1)
-function crane(c, x, y, s, f) {
-  c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = '#F4F4F2'; c.strokeStyle = '#F4F4F2'; c.lineCap = 'round';
+function crane(c, x, y, s, f, dir) {
+  c.save(); c.translate(x, y); c.scale(s * (dir || 1), s);   // dir -1 = flying left, head first c.fillStyle = '#F4F4F2'; c.strokeStyle = '#F4F4F2'; c.lineCap = 'round';
   c.beginPath(); c.ellipse(0, 0, 48, 13, -0.08, 0, TAU); c.fill();
   c.lineWidth = 6; c.beginPath(); c.moveTo(42, -4); c.quadraticCurveTo(74, -10, 98, -6); c.stroke();
   c.fillStyle = '#C8342B'; c.beginPath(); c.arc(98, -8, 6, 0, TAU); c.fill();
@@ -778,8 +778,8 @@ function sSansu(c, u, t) {
   // pine on a near ridge
   c.strokeStyle = '#2B2622'; c.lineWidth = 14; c.lineCap = 'round'; c.beginPath(); c.moveTo(300, 1000); c.quadraticCurveTo(260, 860, 340, 760); c.stroke();
   c.fillStyle = '#2D3B33'; [[340, 760, 90], [270, 810, 60], [400, 800, 70]].forEach(([x, y, r]) => { c.beginPath(); c.ellipse(x, y, r, r * 0.35, 0, 0, TAU); c.fill(); });
-  crane(c, lerp(1900, 500, u), lerp(360, 300, u) + 20 * Math.sin(t), 1.5, Math.sin(t * 5));
-  crane(c, lerp(2150, 800, u), lerp(420, 380, u) + 15 * Math.sin(t + 1), 1.0, Math.sin(t * 5 + 1.5));
+  crane(c, lerp(1900, 500, u), lerp(360, 300, u) + 20 * Math.sin(t), 1.5, Math.sin(t * 5), -1);
+  crane(c, lerp(2150, 800, u), lerp(420, 380, u) + 15 * Math.sin(t + 1), 1.0, Math.sin(t * 5 + 1.5), -1);
 }
 
 // 18. the red sun rising over rows of peaks and a sea of waves
