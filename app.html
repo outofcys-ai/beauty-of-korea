@@ -774,7 +774,7 @@ function sWhiteDragon(c, u, t) {
   // a long dragon climbs steeply in wide bends, gathering speed until it soars out of the top of the frame
   const DX = 300, DY = -900, DL = Math.hypot(DX, DY), PX = -DY / DL, PY = DX / DL;
   const Q = v => { const sw = 140 * Math.sin(TAU * 0.85 * v); return [760 + DX * v + PX * sw, 1150 + DY * v + PY * sw]; };
-  const LEN = 1.25, head = 0.3 + 2.45 * Math.pow(clamp(u, 0, 1), 1.35);   // starts hidden in the cloud sea   // fully gone just before the next scene
+  const LEN = 1.25, head = 0.3 + 1.75 * Math.pow(clamp(u, 0, 1), 1.2);   // slow, steady climb   // starts hidden in the cloud sea   // fully gone just before the next scene
   const P = s => {
     const v = head - LEN * (1 - s), [x, y] = Q(v), [x2, y2] = Q(v + 0.003);
     const n = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
@@ -789,7 +789,10 @@ function sWhiteDragon(c, u, t) {
     c.beginPath(); c.moveTo(x0 - Math.cos(a2) * 40, y0 - Math.sin(a2) * 40 + (k % 2 ? 40 : -40));
     c.lineTo(x0 - Math.cos(a2) * (40 + L3), y0 - Math.sin(a2) * (40 + L3) + (k % 2 ? 40 : -40)); c.stroke();
   }
+  // it fades into the high sky as the scene ends
+  c.globalAlpha = 1 - smooth((u - 0.72) / 0.28);
   dragon(c, P, 54, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88', tempo: 0.8, pearl: '#F3D98B', n: 160 }, t, 1);
+  c.globalAlpha = 1;
   // a dense sea of cloud in front: the dragon bursts out of it
   c.fillStyle = '#22365F'; c.beginPath(); c.moveTo(-200, H + 300);
   for (let x = -200; x <= W + 200; x += 20) c.lineTo(x, 900 + 26 * Math.sin(x / 90 + t * 0.6) + 18 * Math.sin(x / 37 - t * 0.4));
