@@ -494,7 +494,7 @@ function seek(t) {
   const fl = Math.max(0, 1 - near / 0.5);
   if (fl > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 0.12 * fl; ctx.fillStyle = '#FFF4DC'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   // fade in / out
-  const f = Math.max(1 - smooth(t / 0.6), smooth((t - (DUR - 0.7)) / 0.7));
+  const f = 1 - smooth(t / 0.6);   // fade in only: the title stays on screen to the very end
   if (f > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = f; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
   subtitles(t);
 }
