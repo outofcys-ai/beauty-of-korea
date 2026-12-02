@@ -473,7 +473,7 @@ function crane(c, x, y, s, f, dir) {
 // shared: a sinuous dragon. P(s) gives the spine point for s in 0 (tail) .. 1 (head).
 function dragon(c, P, R, col, t, reveal) {
   const tt = t * (col.tempo || 1);   // col.tempo < 1 = slower, more stately limbs, whiskers and mane
-  const N = 90, pts = [];
+  const N = col.n || 90, pts = [];
   for (let i = 0; i <= N; i++) pts.push(P(i / N));
   const lim = Math.floor(N * clamp(reveal, 0, 1));
   // four legs with three-clawed feet
@@ -771,10 +771,10 @@ function sWhiteDragon(c, u, t) {
   for (let k = 0; k < 7; k++) cloud(((k * 330 + t * 18) % (W + 400)) - 200, 760 + (k % 3) * 90, 1.2, 0.9);
   // dynamic ascent: the dragon surges head-first along a winding sky path; the body follows the head's track,
   // with a wave that travels from head to tail and grows toward the tail
-  // diagonal climb from lower left to upper right, swinging in wide bends across it
-  const DX = 1150, DY = -800, DL = Math.hypot(DX, DY), PX = -DY / DL, PY = DX / DL;
-  const Q = v => { const sw = 230 * Math.sin(TAU * 1.35 * v); return [330 + DX * v + PX * sw, 1120 + DY * v + PY * sw]; };
-  const head = lerp(0.5, 0.97, ease(u)), LEN = 0.62;
+  // a long dragon climbs steeply in wide bends, gathering speed until it soars out of the top of the frame
+  const DX = 300, DY = -900, DL = Math.hypot(DX, DY), PX = -DY / DL, PY = DX / DL;
+  const Q = v => { const sw = 280 * Math.sin(TAU * 0.95 * v); return [760 + DX * v + PX * sw, 1150 + DY * v + PY * sw]; };
+  const LEN = 1.25, head = 0.8 + 1.95 * Math.pow(clamp(u / 0.84, 0, 1), 1.55);   // fully gone just before the next scene
   const P = s => {
     const v = head - LEN * (1 - s), [x, y] = Q(v), [x2, y2] = Q(v + 0.003);
     const n = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
@@ -789,7 +789,7 @@ function sWhiteDragon(c, u, t) {
     c.beginPath(); c.moveTo(x0 - Math.cos(a2) * 40, y0 - Math.sin(a2) * 40 + (k % 2 ? 40 : -40));
     c.lineTo(x0 - Math.cos(a2) * (40 + L3), y0 - Math.sin(a2) * (40 + L3) + (k % 2 ? 40 : -40)); c.stroke();
   }
-  dragon(c, P, 54, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88', tempo: 0.8, pearl: '#F3D98B' }, t, 1);
+  dragon(c, P, 54, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88', tempo: 0.8, pearl: '#F3D98B', n: 160 }, t, 1);
   for (let k = 0; k < 5; k++) cloud(((k * 470 - t * 25) % (W + 400) + W + 400) % (W + 400) - 200, 960 + (k % 2) * 60, 1.5, 0.95);
 }
 
