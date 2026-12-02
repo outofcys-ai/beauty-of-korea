@@ -774,7 +774,7 @@ function sWhiteDragon(c, u, t) {
   // a long dragon climbs steeply in wide bends, gathering speed until it soars out of the top of the frame
   const DX = 300, DY = -900, DL = Math.hypot(DX, DY), PX = -DY / DL, PY = DX / DL;
   const Q = v => { const sw = 280 * Math.sin(TAU * 0.95 * v); return [760 + DX * v + PX * sw, 1150 + DY * v + PY * sw]; };
-  const LEN = 1.25, head = 0.8 + 1.95 * Math.pow(clamp(u / 0.84, 0, 1), 1.55);   // fully gone just before the next scene
+  const LEN = 1.25, head = 0.3 + 2.45 * Math.pow(clamp(u / 0.86, 0, 1), 1.6);   // starts hidden in the cloud sea   // fully gone just before the next scene
   const P = s => {
     const v = head - LEN * (1 - s), [x, y] = Q(v), [x2, y2] = Q(v + 0.003);
     const n = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
@@ -790,6 +790,18 @@ function sWhiteDragon(c, u, t) {
     c.lineTo(x0 - Math.cos(a2) * (40 + L3), y0 - Math.sin(a2) * (40 + L3) + (k % 2 ? 40 : -40)); c.stroke();
   }
   dragon(c, P, 54, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88', tempo: 0.8, pearl: '#F3D98B', n: 160 }, t, 1);
+  // a dense sea of cloud in front: the dragon bursts out of it
+  c.fillStyle = '#22365F'; c.beginPath(); c.moveTo(-200, H + 300);
+  for (let x = -200; x <= W + 200; x += 20) c.lineTo(x, 900 + 26 * Math.sin(x / 90 + t * 0.6) + 18 * Math.sin(x / 37 - t * 0.4));
+  c.lineTo(W + 200, H + 300); c.closePath(); c.fill();
+  // cloud churned up where the dragon breaks through
+  const [ex] = Q(0.3 + 0.25 * 0), burst = smooth(u / 0.2) * (1 - smooth((u - 0.35) / 0.4));
+  for (let k = 0; k < 9; k++) {
+    const a4 = -Math.PI / 2 + (k - 4) * 0.32, d = 60 + 140 * smooth(u / 0.45);
+    c.globalAlpha = burst * 0.85; c.fillStyle = k % 2 ? '#3A5288' : '#2B4170';
+    c.beginPath(); c.arc(ex + Math.cos(a4) * d, 905 + Math.sin(a4) * d * 0.45, 46 - Math.abs(k - 4) * 4, 0, TAU); c.fill();
+  }
+  c.globalAlpha = 1;
   for (let k = 0; k < 5; k++) cloud(((k * 470 - t * 25) % (W + 400) + W + 400) % (W + 400) - 200, 960 + (k % 2) * 60, 1.5, 0.95);
 }
 
