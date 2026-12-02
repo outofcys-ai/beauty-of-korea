@@ -155,6 +155,53 @@ function sIrwo(c, u, t) {
       c.bezierCurveTo(x + hw * s * 0.45, lerp(900, yT, s), x + hw * s * 0.6, 900, x + hw * s, 900); c.stroke();
     }
   });
+  // waterfalls: they start at the lowest point of the valleys on either side of the central peak
+  const peakY = (x, px, top, hw) => {                       // silhouette height of one peak at x (sampled bezier)
+    if (x <= px - hw || x >= px + hw) return 900;
+    const side = x < px ? -1 : 1, P0 = [px + side * hw, 900], P1 = [px + side * hw * 0.6, 900], P2 = [px + side * hw * 0.45, top], P3 = [px, top];
+    let best = 900, bd = 1e9;
+    for (let q = 0; q <= 60; q++) { const v = q / 60, m = 1 - v;
+      const bx = m*m*m*P0[0] + 3*m*m*v*P1[0] + 3*m*v*v*P2[0] + v*v*v*P3[0], by = m*m*m*P0[1] + 3*m*m*v*P1[1] + 3*m*v*v*P2[1] + v*v*v*P3[1];
+      if (Math.abs(bx - x) < bd) { bd = Math.abs(bx - x); best = by; } }
+    return best;
+  };
+  const skyline = x => Math.min(...PEAKS.map(([px, top, hw], i) => peakY(x, px, lerp(900, top, spring((u - 0.1 * i) / 0.7)), hw)));
+  [[640, 960], [960, 1280]].forEach(([xa, xb], k) => {
+    let vx = xa, vy = 0;
+    for (let x = xa + 10; x < xb - 10; x += 4) { const y = skyline(x); if (y > vy) { vy = y; vx = x; } }
+    const grow = smooth((u - 0.35) / 0.35);
+    if (grow <= 0) return;
+    // source: a cleft high in the valley; a rock ledge part-way down splits the fall into two drops
+    // the water runs down the rock face of the central peak, just beside the valley (never over the sky gap)
+    const dir = k ? 1 : -1, wx = vx - dir * 46, y0 = skyline(wx) + 55, ledge = y0 + 0.42 * (905 - y0), y1 = lerp(y0, 905, grow);
+    const fx = y => wx + dir * (y < ledge ? 8 * Math.sin((y - y0) / 35) : 5 * Math.sin((y - ledge) / 50));
+    const fw = y => y < ledge ? 6 + 5 * (y - y0) / (ledge - y0) : 10 + 12 * (y - ledge) / (905 - ledge);
+    c.fillStyle = '#163E47';                                                    // dark cleft the water springs from
+    c.beginPath(); c.ellipse(fx(y0), y0 + 4, 20, 9, 0, 0, TAU); c.fill();
+    c.save();
+    c.beginPath(); c.moveTo(fx(y0) - fw(y0), y0);
+    for (let y = y0; y <= y1; y += 6) c.lineTo(fx(y) - fw(y), y);
+    for (let y = y1; y >= y0; y -= 6) c.lineTo(fx(y) + fw(y), y);
+    c.closePath();
+    const wg = c.createLinearGradient(0, y0, 0, 905); wg.addColorStop(0, '#DCEFF2'); wg.addColorStop(1, '#F7FCFF');
+    c.fillStyle = wg; c.fill(); c.strokeStyle = 'rgba(40,90,110,0.55)'; c.lineWidth = 2; c.stroke(); c.clip();
+    c.strokeStyle = 'rgba(90,150,175,0.7)'; c.lineWidth = 2; c.setLineDash([26, 16]); c.lineDashOffset = -t * 140;   // water running down
+    for (let j = -1; j <= 1; j++) { c.beginPath(); for (let y = y0; y <= y1; y += 6) { const x = fx(y) + j * fw(y) * 0.5; y === y0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+    c.setLineDash([]); c.restore();
+    if (y1 > ledge) {
+      c.fillStyle = '#1D4F58'; c.beginPath(); c.moveTo(fx(ledge) - 30, ledge + 6); c.quadraticCurveTo(fx(ledge), ledge - 10, fx(ledge) + 30, ledge + 6); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(240,248,250,0.8)'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = 'rgba(245,252,255,0.8)';
+      for (let j = 0; j < 4; j++) { const ph = (t * 1.1 + j / 4) % 1; c.globalAlpha = (1 - ph) * 0.8; c.beginPath(); c.arc(fx(ledge) + (j - 1.5) * 8, ledge + 4 - ph * 12, 3 + ph * 4, 0, TAU); c.fill(); }
+      c.globalAlpha = 1;
+    }
+    if (grow > 0.95) {                                               // spray where it meets the waves
+      c.fillStyle = 'rgba(245,252,255,0.85)';
+      for (let j = 0; j < 7; j++) { const ph = (t * 0.9 + j / 7) % 1; c.globalAlpha = (1 - ph) * 0.85;
+        c.beginPath(); c.arc(fx(905) + (j - 3) * 9 + dir * ph * 10, 902 - ph * 26, 5 + ph * 7, 0, TAU); c.fill(); }
+      c.globalAlpha = 1;
+    }
+  });
   [[150, 760], [1770, 760]].forEach(([x, y], i) => {          // red pines
     c.strokeStyle = '#9A3A2A'; c.lineWidth = 16; c.beginPath(); c.moveTo(x, 960); c.quadraticCurveTo(x + (i ? -30 : 30), 860, x, y); c.stroke();
     c.fillStyle = '#2E6B4A'; [[0, 0, 70], [-50, 40, 50], [50, 50, 55]].forEach(([dx, dy, r]) => { c.beginPath(); c.ellipse(x + dx, y + dy, r, r * 0.45, 0, 0, TAU); c.fill(); });
