@@ -40,7 +40,7 @@ const LINES = [   // sijo-style lines (edited by the user)
   '붉은 기둥 사잇길로 옛 시간을 건너가니',
   '종소리 타종하여 마음깊이 발원하네',
   '연꽃 위 맑은 구슬 고운 빛을 품었어라',
-  '뱀장어가 구름타고 꿈틀 꿈틀 거리는데',
+  '여의주를 물고 하늘높이 올라',
   '구름결 파도결이 한 줄기로 이어지네',
   '학 날아 드는 곳에 산과 물이 어우러져',
   '붉은 해 다시 솟아 다섯 봉을 비추노라',
@@ -472,6 +472,7 @@ function crane(c, x, y, s, f, dir) {
 
 // shared: a sinuous dragon. P(s) gives the spine point for s in 0 (tail) .. 1 (head).
 function dragon(c, P, R, col, t, reveal) {
+  const tt = t * (col.tempo || 1);   // col.tempo < 1 = slower, more stately limbs, whiskers and mane
   const N = 90, pts = [];
   for (let i = 0; i <= N; i++) pts.push(P(i / N));
   const lim = Math.floor(N * clamp(reveal, 0, 1));
@@ -479,7 +480,7 @@ function dragon(c, P, R, col, t, reveal) {
   if (reveal > 0.5) [0.3, 0.42, 0.7, 0.8].forEach((ls, j) => {
     const i = Math.round(ls * N), [x, y] = pts[i], [px, py] = pts[i - 1];
     const a = Math.atan2(y - py, x - px), side = j % 2 ? 1 : -1, n = a + side * Math.PI / 2;
-    const sw = 0.25 * Math.sin(t * 2 + j), L = R * 1.6;
+    const sw = 0.25 * Math.sin(tt * 2 + j), L = R * 1.6;
     const kx = x + Math.cos(n + sw) * L * 0.6 - Math.cos(a) * L * 0.3, ky = y + Math.sin(n + sw) * L * 0.6 - Math.sin(a) * L * 0.3;
     const fx = kx + Math.cos(n + 0.6 * side + sw) * L * 0.6, fy = ky + Math.sin(n + 0.6 * side + sw) * L * 0.6;
     c.strokeStyle = col.body; c.lineCap = 'round'; c.lineWidth = R * 0.55;
@@ -510,7 +511,7 @@ function dragon(c, P, R, col, t, reveal) {
   c.save(); c.translate(hx, hy); c.rotate(a);
   c.scale(1.5, 1.5);
   c.fillStyle = col.fin;                                                   // flame mane behind the head
-  for (let k = 0; k < 7; k++) { const a2 = Math.PI * 0.55 + k * 0.17, L2 = R * (1.4 + 0.25 * Math.sin(t * 3 + k));
+  for (let k = 0; k < 7; k++) { const a2 = Math.PI * 0.55 + k * 0.17, L2 = R * (1.4 + 0.25 * Math.sin(tt * 3 + k));
     c.beginPath(); c.moveTo(-R * 0.2, 0); c.lineTo(-R * 0.2 + Math.cos(a2) * L2 * 0.6 - R * 0.6, Math.sin(a2 - 1.6) * L2); c.lineTo(-R * 0.2, R * 0.25); c.fill(); }
   c.fillStyle = col.body; c.beginPath();
   c.moveTo(-R * 0.4, -R * 0.7); c.quadraticCurveTo(R * 0.6, -R * 0.95, R * 1.3, -R * 0.45);       // brow and snout
@@ -521,12 +522,22 @@ function dragon(c, P, R, col, t, reveal) {
   c.strokeStyle = col.fin; c.lineWidth = 5; c.lineCap = 'round';
   c.beginPath(); c.moveTo(-R * 0.2, -R * 0.6); c.quadraticCurveTo(-R * 1.2, -R * 1.6, -R * 2.0, -R * 1.4); c.stroke();     // horns
   c.beginPath(); c.moveTo(0, -R * 0.4); c.quadraticCurveTo(-R * 0.8, -R * 1.9, -R * 1.5, -R * 2.1); c.stroke();
-  c.lineWidth = 3; const w = Math.sin(t * 2.4);
+  c.lineWidth = 3; const w = Math.sin(tt * 2.4);
   c.beginPath(); c.moveTo(R * 1.8, R * 0.2); c.bezierCurveTo(R * 2.6, R * (0.8 + 0.3 * w), R * 2.4, R * (1.8 + 0.4 * w), R * 3.4, R * (2.2 + 0.5 * w)); c.stroke();  // whiskers
   c.beginPath(); c.moveTo(R * 1.8, -R * 0.2); c.bezierCurveTo(R * 2.6, -R * (0.8 - 0.3 * w), R * 2.6, -R * (1.6 - 0.4 * w), R * 3.5, -R * (1.6 - 0.5 * w)); c.stroke();
   c.fillStyle = col.eye; c.beginPath(); c.arc(R * 0.9, -R * 0.28, R * 0.18, 0, TAU); c.fill();
   c.fillStyle = col.fin;
-  for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-R * 0.1, -R * 0.3 + k * R * 0.15); c.lineTo(-R * (1.3 + 0.2 * Math.sin(t * 3 + k)), -R * 0.5 + k * R * 0.35); c.lineTo(-R * 0.1, k * R * 0.15); c.fill(); }   // mane
+  for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(-R * 0.1, -R * 0.3 + k * R * 0.15); c.lineTo(-R * (1.3 + 0.2 * Math.sin(tt * 3 + k)), -R * 0.5 + k * R * 0.35); c.lineTo(-R * 0.1, k * R * 0.15); c.fill(); }   // mane
+  if (col.pearl) {                                           // yeouiju held in the mouth
+    const px = R * 1.85, py = R * 0.3, pr = R * 0.62, hr = pr * (5 + 0.4 * Math.sin(t * 1.4)), g = c.createRadialGradient(px, py, 0, px, py, hr);
+    g.addColorStop(0, 'rgba(255,244,205,0.9)'); g.addColorStop(0.3, 'rgba(255,220,140,0.4)'); g.addColorStop(1, 'rgba(255,210,120,0)');
+    c.fillStyle = g; c.fillRect(px - hr, py - hr, hr * 2, hr * 2);
+    const g2 = c.createRadialGradient(px - pr * 0.3, py - pr * 0.3, 1, px, py, pr);
+    g2.addColorStop(0, '#FFFFFF'); g2.addColorStop(1, col.pearl);
+    c.fillStyle = g2; c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.8)'; c.lineWidth = 1.5;
+    c.beginPath(); c.arc(px, py, pr * 0.6, tt * 0.8, tt * 0.8 + 3.6); c.stroke();
+  }
   c.restore();
 }
 
@@ -753,8 +764,14 @@ function sWhiteDragon(c, u, t) {
     [[0, 0, 90], [80, -20, 70], [-80, -10, 70], [150, 10, 50], [-150, 12, 50]].forEach(([dx, dy, r]) => { c.beginPath(); c.arc(x + dx * s, y + dy * s, r * s, 0, TAU); c.fill(); });
     c.strokeStyle = '#6F8BC4'; c.lineWidth = 3; c.beginPath(); c.arc(x, y, 60 * s, Math.PI, TAU); c.stroke(); c.globalAlpha = 1; };
   for (let k = 0; k < 7; k++) cloud(((k * 330 + t * 18) % (W + 400)) - 200, 760 + (k % 3) * 90, 1.2, 0.9);
-  const P = s => { const a = s * 7.5 + t * 0.4; return [960 + (420 - 260 * s) * Math.cos(a), 960 - s * 760 + (110 - 60 * s) * Math.sin(a) * 0.5]; };
-  dragon(c, P, 52, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88' }, t, outExp(u / 0.7));
+  // a stately ascent: one long S-curve that breathes slowly while the whole dragon rises
+  const rise = 90 * ease(u), breathe = 0.25 * Math.sin(t * 0.35);
+  const P = s => {
+    const bx = lerp(500, 1280, s), by = lerp(1100, 440, s) - rise;
+    const bend = 125 * Math.sin(s * Math.PI * 2.2 + 0.6 + breathe) * Math.sin(Math.PI * Math.min(1, s * 1.1));
+    return [bx + bend * 0.672, by + bend * 0.741];
+  };
+  dragon(c, P, 52, { body: '#EEF2FA', scale: '#8FA8D8', fin: '#BFD0F0', eye: '#1F3C88', tempo: 0.35, pearl: '#F3D98B' }, t, 1);
   for (let k = 0; k < 5; k++) cloud(((k * 470 - t * 25) % (W + 400) + W + 400) % (W + 400) - 200, 960 + (k % 2) * 60, 1.5, 0.95);
 }
 
