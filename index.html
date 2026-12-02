@@ -773,12 +773,12 @@ function sWhiteDragon(c, u, t) {
   // with a wave that travels from head to tail and grows toward the tail
   // a long dragon climbs steeply in wide bends, gathering speed until it soars out of the top of the frame
   const DX = 300, DY = -900, DL = Math.hypot(DX, DY), PX = -DY / DL, PY = DX / DL;
-  const Q = v => { const sw = 280 * Math.sin(TAU * 0.95 * v); return [760 + DX * v + PX * sw, 1150 + DY * v + PY * sw]; };
-  const LEN = 1.25, head = 0.3 + 2.45 * Math.pow(clamp(u / 0.86, 0, 1), 1.6);   // starts hidden in the cloud sea   // fully gone just before the next scene
+  const Q = v => { const sw = 140 * Math.sin(TAU * 0.85 * v); return [760 + DX * v + PX * sw, 1150 + DY * v + PY * sw]; };
+  const LEN = 1.25, head = 0.3 + 2.45 * Math.pow(clamp(u, 0, 1), 1.35);   // starts hidden in the cloud sea   // fully gone just before the next scene
   const P = s => {
     const v = head - LEN * (1 - s), [x, y] = Q(v), [x2, y2] = Q(v + 0.003);
     const n = Math.atan2(y2 - y, x2 - x) + Math.PI / 2;
-    const wave = 26 * Math.sin(TAU * 1.8 * s + t * 2.6) * (0.15 + 0.85 * (1 - s));
+    const wave = 14 * Math.sin(TAU * 1.6 * s + t * 2.0) * (0.15 + 0.85 * (1 - s));
     return [x + Math.cos(n) * wave, y + Math.sin(n) * wave];
   };
   // wind trails streaming off the body
