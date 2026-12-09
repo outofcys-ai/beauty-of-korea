@@ -1,0 +1,10 @@
+{
+  "slug": "test-piece",
+  "page_title": "한국의 美 — 시험",
+  "music": "/home/claude/korea/music.mp3",
+  "music_start": 2.5,
+  "scenes": ["sGwanghwamun", "sIrwo2", "sJar", "sBangasayu", "sBell", "sWhiteDragon", "sTitle"],
+  "lines": ["빛의 문 열리니 천년 도읍 깨어나고", "해와 달 나란히 다섯 봉을 비추누나", "달 항아리 비움으로 가득히 채웠어라",
+            "고요한 미소 속에 천년 사유 머무르네", "종소리 타종하여 마음깊이 발원하네", "여의주 물고서 하늘높이 오르도다"],
+  "title": {"ko": "한국의 美", "en": "THE BEAUTY OF KOREA", "lines": ["이것이 대한민국 신선세계 아닐련가"]}
+}

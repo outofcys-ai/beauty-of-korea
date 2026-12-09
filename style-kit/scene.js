@@ -340,7 +340,7 @@ let PTS = null;
 function titlePoints() {
   const oc = mk(), o = oc.getContext('2d');
   o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
-  o.font = '900 190px "Noto Serif CJK KR", serif'; o.fillText('한국의 美', 960, 470);
+  o.font = '900 190px "Noto Serif CJK KR", serif'; o.fillText((typeof TITLE_KO !== 'undefined' ? TITLE_KO : '한국의 美'), 960, 470);
   const d = o.getImageData(0, 0, W, H).data, pts = [];
   for (let y = 0; y < H; y += 7) for (let x = 0; x < W; x += 7) if (d[(y * W + x) * 4] > 128) pts.push([x, y]);
   return pts;
@@ -363,7 +363,7 @@ function sTitle(c, u, t, t0) {
   const fill = smooth((lt - 3.0) / 1.2);
   if (fill > 0) {
     c.globalAlpha = fill; c.fillStyle = K.gold; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '900 190px "Noto Serif CJK KR", serif'; c.fillText('한국의 美', 960, 470);
+    c.font = '900 190px "Noto Serif CJK KR", serif'; c.fillText((typeof TITLE_KO !== 'undefined' ? TITLE_KO : '한국의 美'), 960, 470);
     c.globalAlpha = 1;
   }
   // a ripple of light around the title at the bell strike
@@ -379,7 +379,7 @@ function sTitle(c, u, t, t0) {
   const en = smooth((lt - 3.6) / 1.2);
   if (en > 0) {
     c.globalAlpha = en; c.fillStyle = '#EDE3CC'; c.font = '500 40px "Noto Serif CJK KR", serif';
-    c.letterSpacing = `${lerp(30, 16, en)}px`; c.fillText('THE BEAUTY OF KOREA', 960, 640); c.letterSpacing = '0px';
+    c.letterSpacing = `${lerp(30, 16, en)}px`; c.fillText((typeof TITLE_EN !== 'undefined' ? TITLE_EN : 'THE BEAUTY OF KOREA'), 960, 640); c.letterSpacing = '0px';
     c.strokeStyle = K.gold; c.lineWidth = 2; c.beginPath(); c.moveTo(960 - 260 * en, 700); c.lineTo(960 + 260 * en, 700); c.stroke();
     c.globalAlpha = 1;
   }

@@ -82,7 +82,7 @@ async function renderSoundtrack(opts) {
   };
   // all drums removed at the user's request
   // temple bell: the supplied recording, in a large reverberant space, faded out before the next scene
-  if (typeof BELL_B64 !== 'undefined') {
+  if (typeof BELL_B64 !== 'undefined' && BELL_HIT >= 0) {           // bell scene
     const bb = await ac.decodeAudioData(Uint8Array.from(atob(BELL_B64), ch => ch.charCodeAt(0)).buffer);
     const ir2 = ac.createBuffer(2, Math.floor(4.5 * SR), SR);
     for (let c = 0; c < 2; c++) { const d = ir2.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.4) * (i < SR * 0.02 ? i / (SR * 0.02) : 1); }
@@ -97,7 +97,7 @@ async function renderSoundtrack(opts) {
     s.start(BELL_HIT - BELL_FILE_LEAD);
   }
   // title: a single strike whose resonance lingers in a wider hall until the film ends
-  if (typeof BELL_B64 !== 'undefined') {
+  if (typeof BELL_B64 !== 'undefined' && TITLE_BELL >= 0) {         // title bell
     const bb2 = await ac.decodeAudioData(Uint8Array.from(atob(BELL_B64), ch => ch.charCodeAt(0)).buffer);
     const ir3 = ac.createBuffer(2, Math.floor(6.5 * SR), SR);
     for (let c = 0; c < 2; c++) { const d = ir3.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.0) * (i < SR * 0.03 ? i / (SR * 0.03) : 1); }

@@ -34,6 +34,17 @@ python make_variant.py    # irworobongdo/ 하위 버전
 ```
 루트 `index.html`은 캐시를 건너뛰고 항상 최신 `app.html`을 불러오는 로더. main에 푸시하면 GitHub Pages로 자동 배포.
 
+## 자동으로 새 작품 만들기 (make_piece.py)
+`piece.example.json` 을 복사해 고친 뒤:
+```
+python style-kit/make_piece.py my_piece.json            # 만들기 + style-kit/_build/<slug>/check_sheet.png 확인 화면
+python style-kit/make_piece.py my_piece.json --publish  # 커밋·푸시·배포 확인까지
+```
+- 음악 박자를 분석해 장면 전환을 강박에 맞추고, sBell 이 있으면 종이 다 울릴 때까지 장면을 늘림. 제목 장면은 10초.
+- 결과: `<slug>/index.html`(항상 최신 로더) + `app.html` + `soundtrack-<키>.m4a` → https://outofcys-ai.github.io/beauty-of-korea/<slug>/
+- 단독 실행 파일(음원 내장)은 `style-kit/_build/<slug>/live.html`.
+- 장면 이름은 위 목록, sTitle 은 마지막에 한 번. lines 는 sTitle 을 뺀 장면 수만큼.
+
 ## 지난번에 실제로 겪은 실수 (반복 금지)
 - 한 줄 끝에 `// 주석`을 붙이며 같은 줄 뒤의 코드까지 주석 처리 → 학 색깔 사라짐, 스크립트 오류. 주석은 줄을 나눠서.
 - 길이를 늘릴 때 `Math.min(30, …)` 같은 고정값이 남아 종소리가 사라짐. 시간은 항상 DUR·상수로.
