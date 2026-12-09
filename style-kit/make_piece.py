@@ -211,20 +211,23 @@ def publish_repo(slug):
     trailer = (KIT / ".commit_trailer").read_text(encoding="utf-8").strip() if (KIT / ".commit_trailer").exists() else ""
     git("commit", "-q", "-m", msg + ("\n\n" + trailer if trailer else ""))
     subprocess.run(["git", "-C", str(REPO), "-c", "push.negotiate=true", "push"], check=True)
-    sha = git("rev-parse", "--short=7", "HEAD").strip()
     remote = git("remote", "get-url", "origin").strip()
     owner_repo = re.sub(r"(\.git)?$", "", remote.split("github.com/")[-1])
     import urllib.request
-    for _ in range(36):
-        time.sleep(10)
-        try:
-            r = json.load(urllib.request.urlopen(f"https://api.github.com/repos/{owner_repo}/actions/runs?per_page=1"))["workflow_runs"][0]
-        except Exception as e:
-            print("    (could not read deploy status:", e, ")"); continue
-        if r["head_sha"].startswith(sha) and r["status"] == "completed":
-            print("    deploy:", r["conclusion"])
-            if r["conclusion"] != "success": print("    tip: deploy-pages sometimes fails once; push an empty commit to retry")
-            break
+    for attempt in (1, 2):                      # deploy-pages occasionally fails once; retry with an empty commit
+        sha = git("rev-parse", "--short=7", "HEAD").strip(); result = None
+        for _ in range(36):
+            time.sleep(10)
+            try:
+                r = json.load(urllib.request.urlopen(f"https://api.github.com/repos/{owner_repo}/actions/runs?per_page=1"))["workflow_runs"][0]
+            except Exception as e:
+                print("    (could not read deploy status:", e, ")"); continue
+            if r["head_sha"].startswith(sha) and r["status"] == "completed":
+                result = r["conclusion"]; break
+        print(f"    deploy attempt {attempt}:", result)
+        if result == "success" or attempt == 2: break
+        git("commit", "-q", "--allow-empty", "-m", "Retry deploy" + ("\n\n" + trailer if trailer else ""))
+        subprocess.run(["git", "-C", str(REPO), "-c", "push.negotiate=true", "push"], check=True)
     owner, repo = owner_repo.split("/")
     print(f"    https://{owner}.github.io/{repo}/{slug}/")
 
