@@ -54,7 +54,11 @@ def plan_cuts(spec):
     import librosa
     start = float(spec.get("music_start", 0))
     n = len(spec["scenes"]) - 1
-    y, sr = librosa.load(spec["music"], sr=22050, offset=start, duration=n * MAX_LEN + 12 + TITLE_LEN)
+    import tempfile                                  # decode any format (m4a, mp3, wav...) with ffmpeg first
+    wav = Path(tempfile.mkdtemp()) / "beat.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-t", str(n * MAX_LEN + 12 + TITLE_LEN), "-i", spec["music"],
+                    "-ac", "1", "-ar", "22050", str(wav)], check=True)
+    y, sr = librosa.load(str(wav), sr=22050)
     on = librosa.onset.onset_strength(y=y, sr=sr)
     _, beats = librosa.beat.beat_track(y=y, sr=sr, onset_envelope=on)
     bt, bs = librosa.frames_to_time(beats, sr=sr), on[beats]
