@@ -1,0 +1,17 @@
+{
+  "slug": "national-museum",
+  "page_title": "국립중앙박물관 — 천 년의 아름다움",
+  "music": "/home/claude/korea/music.mp3",
+  "music_start": 104,
+  "scenes": ["sMuseum", "sComb", "sGoldCrown", "sHorseRider", "sCeladon", "sPagoda", "sSayu", "sTitle"],
+  "lines": [
+    "거울못에 비친 집 천 년이 머무는 곳",
+    "빗살 한 줄 한 줄에 첫 사람의 숨결이라",
+    "금관의 영락마다 신라의 빛 떨리고",
+    "흙으로 빚은 무사 천 년을 달려오네",
+    "비색 매병 위로 학이 구름 속을 나네",
+    "열 층의 대리석 탑 하늘 향해 솟았어라",
+    "고요한 사유의 방 미소가 말을 거네"
+  ],
+  "title": {"ko": "국립중앙박물관", "en": "NATIONAL MUSEUM OF KOREA", "lines": ["그 아름다움을 지금 만나러 오세요"]}
+}

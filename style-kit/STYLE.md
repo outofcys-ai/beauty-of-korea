@@ -18,7 +18,9 @@ https://outofcys-ai.github.io/beauty-of-korea/ 의 모션그래픽을 만든 원
 sHall 전각 · sIrwo 일월오봉도(단순) · sIrwo2 일월오봉도(병풍풍) · sRidge 잡상 · sJar 달항아리 · sLotusCrown 푸른 연꽃 ·
 sDragonSilk 금빛 용 · sMandala 옥 만다라 · sCenser 향로 · sEaves 처마·청사초롱 · sTiles 기와 막새 · sCeiling 단청 천장 ·
 sCorridor 붉은 기둥 회랑 · sBell 범종 · sPearl 연꽃 구슬 · sWhiteDragon 여의주 문 흰 용 · sWaves 구름·파도·학 ·
-sSansu 산수·학 · sSunPeaks 붉은 해 봉우리 · sTitle 금빛 제목 · sGwanghwamun 광화문 · sBangasayu 반가사유상
+sSansu 산수·학 · sSunPeaks 붉은 해 봉우리 · sTitle 금빛 제목 · sGwanghwamun 광화문 · sBangasayu 반가사유상 ·
+국립중앙박물관: sMuseum 박물관 건물·거울못 · sComb 빗살무늬토기 · sGoldCrown 신라 금관 · sHorseRider 기마인물형 토기 ·
+sCeladon 청자 상감 매병 · sPagoda 경천사지 십층석탑 · sSayu 사유의 방
 
 ## 플레이어 (build_full.py가 붙임)
 재생 전 미리보기 화면 + "소리가 함께 나와요" 안내, 첫 재생 시 전체화면(안드로이드는 가로 고정), 아이폰 세로일 때 가로 안내,
