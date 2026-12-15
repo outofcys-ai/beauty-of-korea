@@ -399,7 +399,7 @@ let PTS = null;
 function titlePoints() {
   const oc = mk(), o = oc.getContext('2d');
   o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle';
-  o.font = '190px "Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif'; o.fillText('한국의 美', 960, 470);
+  o.font = '190px "Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif'; o.fillText((typeof TITLE_KO !== 'undefined' ? TITLE_KO : '한국의 美'), 960, 470);
   const d = o.getImageData(0, 0, W, H).data, pts = [];
   for (let y = 0; y < H; y += 7) for (let x = 0; x < W; x += 7) if (d[(y * W + x) * 4] > 128) pts.push([x, y]);
   return pts;
@@ -422,7 +422,7 @@ function sTitle(c, u, t, t0) {
   const fill = smooth((lt - 3.0) / 1.2);
   if (fill > 0) {
     c.globalAlpha = fill; c.fillStyle = K.gold; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '190px "Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif'; c.fillText('한국의 美', 960, 470);
+    c.font = '190px "Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif'; c.fillText((typeof TITLE_KO !== 'undefined' ? TITLE_KO : '한국의 美'), 960, 470);
     c.globalAlpha = 1;
   }
   // a ripple of light around the title at the bell strike
@@ -438,7 +438,7 @@ function sTitle(c, u, t, t0) {
   const en = smooth((lt - 3.6) / 1.2);
   if (en > 0) {
     c.globalAlpha = en; c.fillStyle = '#EDE3CC'; c.font = '40px "Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif';
-    c.letterSpacing = `${lerp(30, 16, en)}px`; c.fillText('THE BEAUTY OF KOREA', 960, 640); c.letterSpacing = '0px';
+    c.letterSpacing = `${lerp(30, 16, en)}px`; c.fillText((typeof TITLE_EN !== 'undefined' ? TITLE_EN : 'THE BEAUTY OF KOREA'), 960, 640); c.letterSpacing = '0px';
     c.strokeStyle = K.gold; c.lineWidth = 2; c.beginPath(); c.moveTo(960 - 260 * en, 700); c.lineTo(960 + 260 * en, 700); c.stroke();
     c.globalAlpha = 1;
   }
@@ -592,6 +592,109 @@ function dragon(c, P, R, col, t, reveal) {
   c.restore();
 }
 
+// shared: a sculpted golden dragon with a 3D look (after the user's reference clip).
+// pts = spine from the base (0) to the head (last). Rf(s) = radius. Back and crest on the +normal side, belly band on the other.
+function dragon3d(c, pts, Rf, col, t) {
+  // col.side = -1 puts the crest on the other side of the spine (the outside of a left-turning arc)
+  const sd = col.side || 1;
+  const hx2 = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lerpCol = (a, b, m) => { const A = hx2(a), B = hx2(b); return 'rgb(' + A.map((v, i) => Math.round(v + (B[i] - v) * clamp(m, 0, 1))).join(',') + ')'; };
+  const N = pts.length - 1, fr = [];
+  for (let i = 0; i <= N; i++) {
+    const [x0, y0] = pts[Math.max(0, i - 1)], [x1, y1] = pts[Math.min(N, i + 1)];
+    const a = Math.atan2(y1 - y0, x1 - x0);
+    fr.push({ x: pts[i][0], y: pts[i][1], a, nx: sd * Math.cos(a - Math.PI / 2), ny: sd * Math.sin(a - Math.PI / 2), r: Rf(i / N) });
+  }
+  const vis = f => f.y - f.r * 2 < H + 40;
+  const off = (f, o) => [f.x + f.nx * f.r * o, f.y + f.ny * f.r * o];
+  // dorsal crest: dense saw-tooth plates along the back, swept towards the tail
+  for (let i = 2; i < N - 3; i += 2) {
+    const f = fr[i]; if (!vis(f)) continue;
+    const L = f.r * (0.55 + 0.08 * Math.sin(t * 3 + i * 0.7)), tx = Math.cos(f.a), ty = Math.sin(f.a), w = f.r * 0.22;
+    const [bx, by] = off(f, 0.86);
+    c.fillStyle = col.crest; c.strokeStyle = col.crestEdge; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(bx + tx * w, by + ty * w);
+    c.lineTo(bx + f.nx * L - tx * L * 0.45, by + f.ny * L - ty * L * 0.45);
+    c.lineTo(bx - tx * w * 1.4, by - ty * w * 1.4); c.closePath(); c.fill(); c.stroke();
+  }
+  // tube body: layered strokes give a rounded, lit-from-the-back look
+  const layer = (o, w, colr, alpha) => {
+    c.strokeStyle = colr; c.globalAlpha = alpha; c.lineCap = 'round';
+    for (let i = 0; i < N; i++) {
+      const f = fr[i], g = fr[i + 1]; if (!vis(f)) continue;
+      c.lineWidth = 2 * f.r * w; const [ax, ay] = off(f, o), [bx2, by2] = off(g, o);
+      c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx2, by2); c.stroke();
+    }
+    c.globalAlpha = 1;
+  };
+  layer(0, 1, col.dark, 1);
+  layer(0.1, 0.84, col.body, 1);
+  layer(0.32, 0.42, col.light, 0.9);
+  // diamond scale lattice wrapped round the tube
+  for (let i = 1, j = 0; i < N - 1; i += 2, j++) {
+    const f = fr[i]; if (!vis(f)) continue;
+    const step = Math.hypot(fr[i + 1].x - fr[i - 1].x, fr[i + 1].y - fr[i - 1].y) * 0.55, tx = Math.cos(f.a), ty = Math.sin(f.a);
+    for (let k = -4; k <= 4; k++) {
+      const ph = (k + (j % 2) * 0.5) * 0.3; if (ph < -1.05 || ph > 1.2) continue;
+      const v = Math.sin(ph), cw = f.r * 0.15 * Math.cos(ph), [px, py] = off(f, v), lit = 0.5 + 0.5 * v;
+      c.fillStyle = lerpCol(col.cellDark, col.cellLight, lit); c.strokeStyle = lerpCol(col.dark, col.light, lit); c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(px + tx * step, py + ty * step); c.lineTo(px + f.nx * cw, py + f.ny * cw);
+      c.lineTo(px - tx * step, py - ty * step); c.lineTo(px - f.nx * cw, py - f.ny * cw); c.closePath(); c.fill(); c.stroke();
+    }
+  }
+  // pale belly band down the underside, and a soft sheen on the back
+  layer(-0.5, 0.13, col.belly, 0.85);
+  layer(0.55, 0.1, '#FFF8E0', 0.45);
+  // head
+  const f = fr[N], S = f.r * 1.6, w = Math.sin(t * 2.2);
+  c.save(); c.translate(f.x, f.y); c.rotate(f.a); c.scale(1, sd);
+  // mane: a fan of pointed blades behind the skull
+  for (let k = 0; k < 11; k++) {
+    const an = -Math.PI * 0.98 + k * 0.17 + 0.05 * Math.sin(t * 3 + k), Lb = S * (1.5 + 0.35 * ((k * 7) % 3) / 2 + 0.1 * Math.sin(t * 4 + k));
+    const bx = -S * 0.35, by = -S * 0.1;
+    c.fillStyle = k % 2 ? col.crest : col.light; c.strokeStyle = col.crestEdge; c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(bx + Math.cos(an + 1.5) * S * 0.2, by + Math.sin(an + 1.5) * S * 0.2);
+    c.lineTo(bx + Math.cos(an) * Lb, by + Math.sin(an) * Lb);
+    c.lineTo(bx + Math.cos(an - 1.5) * S * 0.2, by + Math.sin(an - 1.5) * S * 0.2); c.closePath(); c.fill(); c.stroke();
+  }
+  for (let k = 0; k < 4; k++) {
+    const an = Math.PI * 0.62 + k * 0.16, Lb = S * (0.9 + 0.1 * Math.sin(t * 3 + k));
+    c.fillStyle = col.crest; c.beginPath(); c.moveTo(-S * 0.1, S * 0.3);
+    c.lineTo(-S * 0.1 + Math.cos(an) * Lb, S * 0.3 + Math.sin(an) * Lb); c.lineTo(S * 0.15, S * 0.45); c.closePath(); c.fill();
+  }
+  // horns
+  c.strokeStyle = col.horn; c.lineCap = 'round';
+  [[0.1, -0.55, -1.7, -1.75, 0.2], [0.35, -0.5, -1.25, -2.0, 0.16]].forEach(([x0, y0, x1, y1, lw]) => {
+    c.lineWidth = S * lw; c.beginPath(); c.moveTo(S * x0, S * y0); c.quadraticCurveTo(S * (x0 - 0.5), S * (y1 * 0.6), S * x1, S * y1); c.stroke();
+  });
+  // skull and open jaws
+  const hg = c.createLinearGradient(0, -S, 0, S * 0.7); hg.addColorStop(0, col.light); hg.addColorStop(0.55, col.body); hg.addColorStop(1, col.dark);
+  c.fillStyle = hg; c.strokeStyle = col.crestEdge; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(-S * 0.5, -S * 0.55);
+  c.quadraticCurveTo(S * 0.3, -S * 0.95, S * 0.95, -S * 0.7);
+  c.quadraticCurveTo(S * 1.5, -S * 0.6, S * 1.95, -S * 0.5);
+  c.quadraticCurveTo(S * 2.25, -S * 0.42, S * 2.15, -S * 0.12);
+  c.lineTo(S * 0.85, S * 0.08);
+  c.lineTo(S * 1.85, S * 0.38); c.quadraticCurveTo(S * 1.9, S * 0.6, S * 1.6, S * 0.62);
+  c.quadraticCurveTo(S * 0.6, S * 0.75, -S * 0.5, S * 0.5); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#FFFFFF';
+  for (let q = 0; q < 5; q++) { c.beginPath(); c.moveTo(S * (1.0 + q * 0.22), S * 0.0); c.lineTo(S * (1.08 + q * 0.22), S * 0.2); c.lineTo(S * (1.16 + q * 0.22), S * 0.02); c.fill(); }
+  // brow ridge, nostril, eye
+  c.strokeStyle = col.light; c.lineWidth = S * 0.12; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(S * 0.35, -S * 0.72); c.quadraticCurveTo(S * 0.85, -S * 0.95, S * 1.2, -S * 0.62); c.stroke();
+  c.strokeStyle = col.dark; c.lineWidth = S * 0.06; c.beginPath(); c.arc(S * 1.95, -S * 0.36, S * 0.1, 0, Math.PI * 1.4); c.stroke();
+  c.fillStyle = col.eye; c.beginPath(); c.ellipse(S * 0.85, -S * 0.42, S * 0.16, S * 0.11, 0, 0, TAU); c.fill();
+  c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(S * 0.89, -S * 0.46, S * 0.04, 0, TAU); c.fill();
+  // long whiskers and a beard
+  c.strokeStyle = col.horn; c.lineWidth = S * 0.05;
+  c.beginPath(); c.moveTo(S * 2.0, -S * 0.25); c.bezierCurveTo(S * 1.8, S * (0.9 + 0.3 * w), S * 0.4, S * (1.6 + 0.4 * w), -S * 0.6, S * (2.4 + 0.5 * w)); c.stroke();
+  c.beginPath(); c.moveTo(S * 1.95, -S * 0.15); c.bezierCurveTo(S * 2.6, S * (0.6 - 0.3 * w), S * 2.3, S * (1.6 - 0.3 * w), S * 2.9, S * (2.2 - 0.4 * w)); c.stroke();
+  c.lineWidth = S * 0.035;
+  for (let q = 0; q < 4; q++) { c.beginPath(); c.moveTo(S * (0.6 + q * 0.2), S * 0.62); c.quadraticCurveTo(S * (0.5 + q * 0.2), S * (1.0 + 0.1 * w), S * (0.3 + q * 0.2), S * (1.25 + 0.1 * q)); c.stroke(); }
+  c.restore();
+  return { x: f.x, y: f.y, a: f.a, S };
+}
+
 // 3. roof ridge with guardian figures against the moon
 function sRidge(c, u, t) {
   c.setTransform(1, 0, 0, 1, 0, 0);
@@ -652,11 +755,16 @@ function sLotusCrown(c, u, t) {
   });
 }
 
-// 6. gold dragon awakening on red silk
+function glowW(c, x, y, r, rgb, a) {
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+  c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+// 6. gold dragon rising on red silk: a sculpted dragon surges up out of golden cloud, sways, then arcs its neck over
 function sDragonSilk(c, u, t) {
-  push(c, lerp(1.12, 1.0, ease(u)), 960, 540);
+  push(c, lerp(1.1, 1.0, ease(u)), 960, 540);
   c.fillStyle = '#5A0F0C'; c.fillRect(-200, -200, W + 400, H + 400);
-  for (let k = 0; k < 9; k++) {                                // silk folds
+  for (let k = 0; k < 9; k++) {
     const y0 = -100 + k * 150, ph = t * 0.35 + k;
     const g = c.createLinearGradient(0, y0, 0, y0 + 150); g.addColorStop(0, 'rgba(160,30,22,0.9)'); g.addColorStop(0.5, 'rgba(210,70,45,0.8)'); g.addColorStop(1, 'rgba(90,15,12,0.9)');
     c.fillStyle = g; c.beginPath(); c.moveTo(-200, y0 + 75);
@@ -664,11 +772,35 @@ function sDragonSilk(c, u, t) {
     for (let x = W + 200; x >= -200; x -= 30) c.lineTo(x, y0 + 150 + 50 * Math.sin(x / 300 + ph + 0.4));
     c.fill();
   }
-  const P = s => [lerp(200, 1450, s) + 60 * Math.sin(s * 9 + t * 0.6), 560 + 210 * Math.sin(s * 7.5 + t * 0.5) * (1 - 0.4 * s) - 80 * s];
-  dragon(c, P, 58, { body: '#C9962F', scale: '#F3D98B', fin: '#E8B54A', eye: '#5A0F0C' }, t, 1);   // whole dragon, head included, from the first frame
-  const [hx, hy] = P(1), pr = smooth((u - 0.6) / 0.3);
-  glow(c, hx + 260, hy - 30, 140, 'rgba(255,230,160,0.9)', pr);
-  c.fillStyle = '#FFF3D0'; c.beginPath(); c.arc(hx + 260, hy - 30, 28 * pr, 0, TAU); c.fill();     // the pearl it chases
+  // spine by integrating curvature: travelling sway waves, plus the neck arcing over late in the shot
+  const N = 150, L = 1700, ds = L / N;
+  const rise = ease(clamp(u / 0.6, 0, 1)), bend = ease(clamp((u - 0.42) / 0.5, 0, 1));
+  let x = 0, y = 0, th = -Math.PI / 2 + 0.08;
+  const pts = [[0, 0]];
+  for (let i = 1; i <= N; i++) {
+    const s = i / N;
+    const k = 3.4 * Math.sin(TAU * (1.05 * s - 0.3 * t)) * (0.4 + 0.6 * s) * (1 - 0.7 * bend * s) - 9.5 * bend * smooth((s - 0.45) / 0.55);
+    th += k / N; x += Math.cos(th) * ds; y += Math.sin(th) * ds; pts.push([x, y]);
+  }
+  // place it so the highest point climbs from low in the frame to near the top
+  let top = 1e9, topX = 0; pts.forEach(([px, py]) => { if (py < top) { top = py; topX = px; } });
+  const dy = lerp(680, 310, rise) - top, dx = lerp(980, 930, bend) - topX;
+  pts.forEach(p => { p[0] += dx; p[1] += dy; });
+  glowW(c, topX + dx, top + dy + 200, 520, '255,190,90', 0.3);
+  const hd = dragon3d(c, pts, s => lerp(100, 46, Math.pow(s, 0.75)),
+    { body: '#E7AE45', light: '#FBE2A0', dark: '#A8621E', cellDark: '#B8681F', cellLight: '#E89A3A', belly: '#FFF0C6',
+      crest: '#F2B84A', crestEdge: '#9A5A1A', horn: '#FFF0C8', eye: '#3A0A06', side: -1 }, t);
+  // golden cloud bank the dragon rises from
+  for (let k = 0; k < 9; k++) {
+    const cx = ((k * 260 + t * (18 + k * 3)) % (W + 600)) - 300, cy = 1010 + 40 * Math.sin(k * 1.7), r = 210 + 60 * rnd(k + 40);
+    glowW(c, cx, cy, r, '255,226,170', 0.45);
+  }
+  const fog = c.createLinearGradient(0, 900, 0, 1100); fog.addColorStop(0, 'rgba(255,226,170,0)'); fog.addColorStop(1, 'rgba(255,232,190,0.55)');
+  c.fillStyle = fog; c.fillRect(-200, 900, W + 400, 400);
+  // the pearl appears ahead of the head as the neck arcs over
+  const pr = smooth((u - 0.62) / 0.3), qx = hd.x + Math.cos(hd.a) * hd.S * 4, qy = hd.y + Math.sin(hd.a) * hd.S * 4;
+  glowW(c, qx, qy, 150, '255,236,180', 0.85 * pr);
+  c.fillStyle = '#FFF6DA'; c.beginPath(); c.arc(qx, qy, 30 * pr, 0, TAU); c.fill();
 }
 
 // 7. a jade mandala: rings turning in opposite directions
@@ -984,7 +1116,7 @@ async function renderSoundtrack(opts) {
   };
   // all drums removed at the user's request
   // temple bell: the supplied recording, in a large reverberant space, faded out before the next scene
-  if (typeof BELL_B64 !== 'undefined') {
+  if (typeof BELL_B64 !== 'undefined' && BELL_HIT >= 0) {           // bell scene
     const bb = await ac.decodeAudioData(Uint8Array.from(atob(BELL_B64), ch => ch.charCodeAt(0)).buffer);
     const ir2 = ac.createBuffer(2, Math.floor(4.5 * SR), SR);
     for (let c = 0; c < 2; c++) { const d = ir2.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.4) * (i < SR * 0.02 ? i / (SR * 0.02) : 1); }
@@ -999,7 +1131,7 @@ async function renderSoundtrack(opts) {
     s.start(BELL_HIT - BELL_FILE_LEAD);
   }
   // title: a single strike whose resonance lingers in a wider hall until the film ends
-  if (typeof BELL_B64 !== 'undefined') {
+  if (typeof BELL_B64 !== 'undefined' && TITLE_BELL >= 0) {         // title bell
     const bb2 = await ac.decodeAudioData(Uint8Array.from(atob(BELL_B64), ch => ch.charCodeAt(0)).buffer);
     const ir3 = ac.createBuffer(2, Math.floor(6.5 * SR), SR);
     for (let c = 0; c < 2; c++) { const d = ir3.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.0) * (i < SR * 0.03 ? i / (SR * 0.03) : 1); }
@@ -1018,7 +1150,7 @@ async function renderSoundtrack(opts) {
   return toWavB64(buf);
 }
 
-const SOUNDTRACK_URL = 'soundtrack-bc951cb7ae.m4a';
+const SOUNDTRACK_URL = 'soundtrack-d009bb7dc3.m4a';
 
 
 const SOUNDTRACK_BYTES = fetch(SOUNDTRACK_URL).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
