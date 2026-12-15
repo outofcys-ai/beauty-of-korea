@@ -2,7 +2,11 @@
 import base64, re
 from pathlib import Path
 here = Path(__file__).resolve().parent
-js = "\n".join((here / f).read_text(encoding="utf-8") for f in ["timeline.js", "scene.js", "extras.js", "audio.js"])
+files = ["timeline.js", "scene.js", "extras.js", "audio.js"]
+# the main film (no SCENE_LIST) gets the three.js gold-dragon scene; generated pieces stay 2D and light
+if "SCENE_LIST" not in (here / "timeline.js").read_text(encoding="utf-8") and (here / "dragon3d.js").exists():
+    files = ["three.min.js"] + files[:3] + ["dragon3d.js"] + files[3:]
+js = "\n".join((here / f).read_text(encoding="utf-8") for f in files)
 (here / "check.html").write_text(f'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="margin:0"><canvas id="c" width="1920" height="1080"></canvas><script>{js}</script></body></html>', encoding="utf-8")
 G = '"Gungsuh","궁서","궁서체","GungSeo","GungsuhChe","Batang","바탕",serif'
 live = js.replace('"Noto Serif CJK KR", serif', G).replace('"Noto Sans CJK KR", sans-serif', G)

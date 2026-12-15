@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 T=[float(x) for x in sys.argv[1].split(',')]
 ims=[]
 with sync_playwright() as p:
-    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1920,'height':1080})
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); pg=b.new_page(viewport={'width':1920,'height':1080})
     errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto((Path(__file__).resolve().parent/'check.html').as_uri()); pg.wait_for_timeout(400)
     for t in T:
